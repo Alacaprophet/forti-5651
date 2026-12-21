@@ -1,0 +1,16 @@
+name: Öneri / Feature request
+description: Yeni bir özellik ya da iyileştirme
+labels: [enhancement]
+body:
+  - type: textarea
+    id: ihtiyac
+    attributes:
+      label: İhtiyaç
+      description: Neyi çözmek istiyorsunuz? Mümkünse gerçek bir kullanım senaryosu yazın.
+    validations:
+      required: true
+  - type: textarea
+    id: kaynak
+    attributes:
+      label: Resmi kaynak (varsa)
+      description: Kural veya format bir mevzuata/standarda dayanıyorsa linkini ekleyin.

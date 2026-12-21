@@ -1,0 +1,20 @@
+name: Hata bildirimi / Bug report
+description: Bir şey beklendiği gibi çalışmıyor
+labels: [bug]
+body:
+  - type: textarea
+    id: ne-oldu
+    attributes:
+      label: Ne oldu?
+      description: Hangi girdiyle, ne bekliyordunuz, ne aldınız? Gerçek kişisel veri (TCKN, IBAN, telefon) paylaşmayın.
+    validations:
+      required: true
+  - type: input
+    id: surum
+    attributes:
+      label: Sürüm
+      placeholder: "0.1.0, Python 3.12 / Node 22"
+  - type: textarea
+    id: ek
+    attributes:
+      label: Eklemek istedikleriniz
