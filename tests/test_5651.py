@@ -168,7 +168,7 @@ def test_cli_denetle(tmp_path, capsys):
     assert main(["denetle", str(f)]) == 0
     assert "Config tarafında bulgu yok" in capsys.readouterr().out
 
-    f.write_text(degistir(("set ntpsync enable", "set ntpsync disable")))
+    f.write_text(degistir(("set ntpsync enable", "set ntpsync disable")), encoding="utf-8")
     assert main(["denetle", str(f), "--format", "markdown"]) == 1
     md = capsys.readouterr().out
     assert "# 5651 teknik kontrol raporu" in md and "T5651-05" in md and "- [ ]" in md
@@ -236,7 +236,7 @@ def tsa(tmp_path_factory):
         "[tsa]\ndefault_tsa = t\n[t]\ndir = %s\nserial = $dir/serial\nsigner_cert = $dir/tsa.pem\n"
         "signer_key = $dir/tsa.key\ncerts = $dir/tsa.pem\nsigner_digest = sha256\n"
         "default_policy = 1.2.3.4.1\ndigests = sha256\naccuracy = secs:1\nordering = no\n"
-        "tsa_name = no\ness_cert_id_chain = no\ness_cert_id_alg = sha256\n" % d, encoding="utf-8")
+        "tsa_name = no\ness_cert_id_chain = no\ness_cert_id_alg = sha256\n" % d.as_posix(), encoding="utf-8")
 
     class Handler(http.server.BaseHTTPRequestHandler):
         def do_POST(self):
