@@ -164,7 +164,7 @@ def test_multi_vdom():
 
 def test_cli_denetle(tmp_path, capsys):
     f = tmp_path / "fw.conf"
-    f.write_text(IYI)
+    f.write_text(IYI, encoding="utf-8")
     assert main(["denetle", str(f)]) == 0
     assert "Config tarafında bulgu yok" in capsys.readouterr().out
 
@@ -178,7 +178,7 @@ def test_cli_denetle(tmp_path, capsys):
     veri = json.loads(capsys.readouterr().out)
     assert veri["bulgular"][0]["kod"] == "T5651-05"
 
-    f.write_text("config system global\n")
+    f.write_text("config system global\n", encoding="utf-8")
     assert main(["denetle", str(f)]) == 2
 
 
@@ -186,12 +186,12 @@ def test_cli_denetle(tmp_path, capsys):
 
 def test_teyit_ve_dogrula(tmp_path):
     log = tmp_path / "2026-12-19.log"
-    log.write_text("date=2026-12-19 srcip=10.0.0.5 dstip=203.0.113.9\n")
+    log.write_text("date=2026-12-19 srcip=10.0.0.5 dstip=203.0.113.9\n", encoding="utf-8")
     s = teyit_uret(str(log))
-    assert (tmp_path / "2026-12-19.log.sha256").read_text().endswith("  2026-12-19.log\n")
+    assert (tmp_path / "2026-12-19.log.sha256").read_text(encoding="utf-8").endswith("  2026-12-19.log\n")
     assert dogrula(str(log))["sha256"] is True
 
-    with open(log, "a") as f:
+    with open(log, "a", encoding="utf-8") as f:
         f.write("sonradan eklenen satır\n")
     sonuc = dogrula(str(log))
     assert sonuc["sha256"] is False and "TUTMUYOR" in sonuc["mesaj"]
@@ -209,7 +209,7 @@ def test_sha256sum_ile_uyumlu(tmp_path):
 
 def test_dogrula_sha_dosyasi_yok(tmp_path):
     log = tmp_path / "a.log"
-    log.write_text("x")
+    log.write_text("x", encoding="utf-8")
     with pytest.raises(TeyitHatasi):
         dogrula(str(log))
 
@@ -227,16 +227,16 @@ def tsa(tmp_path_factory):
     ossl("req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", "ca.key", "-out", "ca.pem", "-days", "2",
          "-subj", "/CN=test TSA CA", "-addext", "basicConstraints=critical,CA:TRUE",
          "-addext", "keyUsage=critical,keyCertSign,cRLSign")
-    (d / "tsa.ext").write_text("extendedKeyUsage=critical,timeStamping\nkeyUsage=critical,digitalSignature\n")
+    (d / "tsa.ext").write_text("extendedKeyUsage=critical,timeStamping\nkeyUsage=critical,digitalSignature\n", encoding="utf-8")
     ossl("req", "-newkey", "rsa:2048", "-nodes", "-keyout", "tsa.key", "-out", "tsa.csr", "-subj", "/CN=test TSA")
     ossl("x509", "-req", "-in", "tsa.csr", "-CA", "ca.pem", "-CAkey", "ca.key", "-CAcreateserial",
          "-out", "tsa.pem", "-days", "2", "-extfile", "tsa.ext")
-    (d / "serial").write_text("01\n")
+    (d / "serial").write_text("01\n", encoding="utf-8")
     (d / "tsa.cnf").write_text(
         "[tsa]\ndefault_tsa = t\n[t]\ndir = %s\nserial = $dir/serial\nsigner_cert = $dir/tsa.pem\n"
         "signer_key = $dir/tsa.key\ncerts = $dir/tsa.pem\nsigner_digest = sha256\n"
         "default_policy = 1.2.3.4.1\ndigests = sha256\naccuracy = secs:1\nordering = no\n"
-        "tsa_name = no\ness_cert_id_chain = no\ness_cert_id_alg = sha256\n" % d)
+        "tsa_name = no\ness_cert_id_chain = no\ness_cert_id_alg = sha256\n" % d, encoding="utf-8")
 
     class Handler(http.server.BaseHTTPRequestHandler):
         def do_POST(self):
@@ -262,33 +262,33 @@ def tsa(tmp_path_factory):
 
 def test_zaman_damgasi(tmp_path, tsa):
     log = tmp_path / "fw.log"
-    log.write_text("trafik kayıtları\n")
+    log.write_text("trafik kayıtları\n", encoding="utf-8")
     s = teyit_uret(str(log), tsa=tsa["url"])
     assert s["tsr"] and (tmp_path / "fw.log.tsr").exists()
 
     sonuc = dogrula(str(log), cafile=tsa["ca"])
     assert sonuc == {"sha256": True, "tsr": True, "mesaj": "özet tutuyor, zaman damgası geçerli"}
 
-    log.write_text("değiştirilmiş\n")
+    log.write_text("değiştirilmiş\n", encoding="utf-8")
     sonuc = dogrula(str(log), cafile=tsa["ca"])
     assert sonuc["sha256"] is False and sonuc["tsr"] is False
 
 
 def test_tsa_ulasilamaz(tmp_path):
     log = tmp_path / "fw.log"
-    log.write_text("x")
+    log.write_text("x", encoding="utf-8")
     with pytest.raises(TeyitHatasi):
         teyit_uret(str(log), tsa="http://127.0.0.1:9/", timeout=2)
 
 
 def test_cli_teyit_dogrula(tmp_path, tsa, capsys):
     for g in ("17", "18"):
-        (tmp_path / ("2026-12-%s.log" % g)).write_text("gün %s\n" % g)
+        (tmp_path / ("2026-12-%s.log" % g)).write_text("gün %s\n" % g, encoding="utf-8")
     desen = str(tmp_path / "*.log")
     assert main(["teyit", desen, "--tsa", tsa["url"]]) == 0
     out = capsys.readouterr().out
     assert out.count("sha256") == 2 and "zaman damgası:" in out
     assert main(["dogrula", desen, "--cafile", tsa["ca"]]) == 0
     assert capsys.readouterr().out.count("zaman damgası geçerli") == 2
-    (tmp_path / "2026-12-17.log").write_text("oynanmış\n")
+    (tmp_path / "2026-12-17.log").write_text("oynanmış\n", encoding="utf-8")
     assert main(["dogrula", desen, "--cafile", tsa["ca"]]) == 1
