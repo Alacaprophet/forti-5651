@@ -1,5 +1,6 @@
 import http.server
 import json
+import shutil
 import subprocess
 import threading
 
@@ -197,6 +198,7 @@ def test_teyit_ve_dogrula(tmp_path):
     assert len(s["sha256"]) == 64
 
 
+@pytest.mark.skipif(not shutil.which("sha256sum"), reason="sha256sum yok")
 def test_sha256sum_ile_uyumlu(tmp_path):
     log = tmp_path / "a.log"
     log.write_bytes(b"x" * 3_000_000)   # birden fazla blok
@@ -214,6 +216,8 @@ def test_dogrula_sha_dosyasi_yok(tmp_path):
 
 @pytest.fixture(scope="module")
 def tsa(tmp_path_factory):
+    if not shutil.which("openssl"):
+        pytest.skip("openssl yok")
     """openssl ile yerel, sahte bir RFC 3161 zaman damgası sunucusu."""
     d = tmp_path_factory.mktemp("tsa")
 

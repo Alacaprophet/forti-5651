@@ -10,6 +10,6 @@
 from .kontroller import MANUEL, Bulgu, denetle
 from .teyit import TeyitHatasi, dogrula, teyit_uret
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 __all__ = ["denetle", "Bulgu", "MANUEL", "teyit_uret", "dogrula", "TeyitHatasi"]

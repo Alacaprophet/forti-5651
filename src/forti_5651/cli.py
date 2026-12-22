@@ -16,6 +16,7 @@ import sys
 from fortios_parser import ParseError, parse_file
 
 from . import __version__
+from ._console import setup_stdio
 from .kontroller import MANUEL, denetle
 from .teyit import TeyitHatasi, damga_zamani, dogrula, teyit_uret
 
@@ -128,6 +129,7 @@ def cmd_dogrula(args):
 
 
 def main(argv=None):
+    setup_stdio()
     p = argparse.ArgumentParser(prog="forti-5651",
                                 description="FortiGate için 5651 log kontrolleri ve günlük teyit değeri")
     p.add_argument("--version", action="version", version="%(prog)s " + __version__)

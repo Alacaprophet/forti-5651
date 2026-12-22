@@ -21,3 +21,22 @@ jobs:
       - run: pip install fortios-parser || pip install "fortios-parser @ git+https://github.com/Alacaprophet/fortios-parser"
       - run: pip install -e . pytest
       - run: pytest -v
+
+  # Windows'ta gerçek kullanım: pip ile kur, komutu çalıştır, çıktıyı dosyaya yönlendir
+  # (yönlendirilmiş çıktıda Python eski kod sayfasını kullanır; Türkçe karakter çökmemeli)
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install "fortios-parser @ git+https://github.com/Alacaprophet/fortios-parser" -e . pytest
+      - run: pytest -q
+      - name: Kurulu komutu dene
+        shell: bash
+        run: |
+          printf 'config system global\n    set hostname "Şube-İzmir"\nend\n' > şube.conf
+          forti-5651 denetle şube.conf > rapor.txt || test $? -eq 1
+          forti-5651 denetle şube.conf --format markdown > rapor.md || test $? -eq 1
+          grep -q "5651 teknik kontrol raporu" rapor.md

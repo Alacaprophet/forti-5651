@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "forti-5651"
-version = "0.1.0"
+version = "0.1.1"
 description = "FortiGate için 5651 sayılı kanun kapsamında log yapılandırması kontrolü ve günlük teyit değeri (SHA-256 + RFC 3161 zaman damgası)."
 readme = "README.md"
 license = {text = "MIT"}

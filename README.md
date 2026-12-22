@@ -35,11 +35,16 @@ forti-5651: fw01.conf (FGT60F-7.4.3-FW-build2573-240201)
 ## Kurulum
 
 ```bash
-pip install forti-5651
+pipx install forti-5651       # önerilen
+pip install forti-5651        # ya da pip
 ```
 
-Zaman damgası için sistemde `openssl` komutu olmalı (Linux ve macOS'ta
-genelde vardır).
+Windows, macOS ve Linux'ta çalışır. `pip install` sonrası `forti-5651` komutu
+bulunamıyorsa (Windows'ta sık olur, pip komutu PATH'te olmayan bir klasöre koyar)
+`python -m forti_5651 denetle fw.conf` yazın ya da [pipx](https://pipx.pypa.io/) ile kurun.
+
+Zaman damgası için sistemde `openssl` komutu olmalı. Linux ve macOS'ta genelde
+vardır; Windows'ta Git for Windows ile birlikte gelir (Git Bash'ten çalıştırın).
 
 ## Config kontrolü
 
